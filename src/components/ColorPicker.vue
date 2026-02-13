@@ -169,7 +169,7 @@
 <script setup>
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import { hexToRgb, rgbToHex, isValidHex, normalizeHex, randomHexColor } from '../utils/colorConversion';
-import { getColorName, getColorNameSync, preloadCommonColors } from '../utils/colorNaming';
+import { getColorName, getColorNameSync } from '../utils/colorNaming';
 
 // Memphis Milano color palette
 const MEMPHIS_COLORS = [
@@ -220,7 +220,7 @@ const fetchColorName = (hex) => {
     const name = await getColorName(hex);
     colorName.value = name;
     colorNameTimeout = null;
-  }, 1200); // Wait 1.2s after user stops moving slider
+  }, 2000); // Wait 2s after user stops moving slider
 };
 
 // Watch for external prop changes (sync UI state only)
@@ -232,7 +232,8 @@ watch(() => props.modelValue, (newValue) => {
 });
 
 onMounted(() => {
-  preloadCommonColors();
+  // Removed preloadCommonColors() - was making 21 API calls on mount!
+  // Colors will be cached naturally as users interact with them
   fetchColorName(props.modelValue);
 });
 
