@@ -73,7 +73,7 @@ import ToastContainer from './components/ToastContainer.vue';
 import { savePalette } from './utils/localStorage';
 import { useToast } from './composables/useToast';
 
-const baseColor = ref('#FF6B6B');
+const baseColor = ref('#FF006E'); // Memphis Pink - vibrant default!
 const showSaved = ref(false);
 const exportPalette = ref(null);
 const toast = useToast();
