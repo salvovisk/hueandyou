@@ -395,10 +395,10 @@ const emitChange = (color) => {
 
 .color-name {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 16px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
   color: var(--memphis-black);
 }
 
@@ -421,9 +421,10 @@ const emitChange = (color) => {
 
 .color-hex {
   font-family: 'Courier New', monospace;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 900;
   color: var(--memphis-black);
+  letter-spacing: 1px;
 }
 
 /* ===== SECTION TITLES ===== */
