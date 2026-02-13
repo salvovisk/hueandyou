@@ -1,16 +1,7 @@
 <template>
   <div class="memphis-color-picker">
-    <!-- Hidden native color input -->
-    <input
-      ref="colorInputRef"
-      type="color"
-      :value="modelValue"
-      @input="handleColorPickerChange"
-      class="hidden-color-input"
-    />
-
     <!-- HERO COLOR DISPLAY -->
-    <div class="color-hero" @click="openColorPicker">
+    <div class="color-hero">
       <!-- Main color swatch with Memphis border -->
       <div class="color-swatch-container">
         <div
@@ -42,7 +33,6 @@
           <span v-else class="loading-dots">Loading<span>.</span><span>.</span><span>.</span></span>
         </div>
         <div class="color-hex">{{ modelValue }}</div>
-        <div class="click-hint">👆 Click to pick</div>
       </div>
     </div>
 
@@ -197,7 +187,6 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue']);
 
-const colorInputRef = ref(null);
 const hexInput = ref(props.modelValue);
 const rgb = ref(hexToRgb(props.modelValue));
 const colorName = ref(null);
@@ -273,13 +262,6 @@ const handleRgbChange = (channel, newValue) => {
   emitChange(hex);
 };
 
-const handleColorPickerChange = (e) => {
-  const hex = e.target.value;
-  hexInput.value = hex;
-  rgb.value = hexToRgb(hex);
-  emitChange(hex);
-};
-
 const handleRandomColor = () => {
   const randomColor = randomHexColor();
   hexInput.value = randomColor;
@@ -291,10 +273,6 @@ const handlePresetClick = (color) => {
   hexInput.value = color;
   rgb.value = hexToRgb(color);
   emitChange(color);
-};
-
-const openColorPicker = () => {
-  colorInputRef.value?.click();
 };
 
 const emitChange = (color) => {
@@ -312,25 +290,9 @@ const emitChange = (color) => {
   gap: 24px;
 }
 
-.hidden-color-input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
 /* ===== HERO COLOR DISPLAY ===== */
 .color-hero {
   position: relative;
-  cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.color-hero:hover {
-  transform: scale(1.02);
-}
-
-.color-hero:active {
-  transform: scale(0.98);
 }
 
 .color-swatch-container {
@@ -462,14 +424,6 @@ const emitChange = (color) => {
   font-size: 16px;
   font-weight: 700;
   color: var(--memphis-black);
-  margin-bottom: 4px;
-}
-
-.click-hint {
-  font-family: var(--font-body);
-  font-size: 12px;
-  color: var(--memphis-black);
-  opacity: 0.6;
 }
 
 /* ===== SECTION TITLES ===== */
