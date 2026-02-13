@@ -108,7 +108,8 @@
             min="0"
             max="255"
             :value="rgb.r"
-            @input="(e) => handleRgbChange('r', e.target.value)"
+            @input="(e) => handleRgbInput('r', e.target.value)"
+            @change="(e) => handleRgbChange('r', e.target.value)"
             class="memphis-slider"
             style="--slider-color: #FF006E"
           />
@@ -128,7 +129,8 @@
             min="0"
             max="255"
             :value="rgb.g"
-            @input="(e) => handleRgbChange('g', e.target.value)"
+            @input="(e) => handleRgbInput('g', e.target.value)"
+            @change="(e) => handleRgbChange('g', e.target.value)"
             class="memphis-slider"
             style="--slider-color: #06FFA5"
           />
@@ -148,7 +150,8 @@
             min="0"
             max="255"
             :value="rgb.b"
-            @input="(e) => handleRgbChange('b', e.target.value)"
+            @input="(e) => handleRgbInput('b', e.target.value)"
+            @change="(e) => handleRgbChange('b', e.target.value)"
             class="memphis-slider"
             style="--slider-color: #00B4D8"
           />
@@ -200,7 +203,7 @@ const rgb = ref(hexToRgb(props.modelValue));
 const colorName = ref(null);
 let colorNameTimeout = null;
 
-// Debounced color name fetching - waits 500ms after last change
+// Debounced color name fetching - waits 1.4s after user stops interacting
 const fetchColorName = (hex) => {
   // Clear any pending timeout
   if (colorNameTimeout) {
@@ -220,7 +223,7 @@ const fetchColorName = (hex) => {
     const name = await getColorName(hex);
     colorName.value = name;
     colorNameTimeout = null;
-  }, 2000); // Wait 2s after user stops moving slider
+  }, 1400); // Wait 1.4s after user stops moving slider
 };
 
 // Watch for external prop changes (sync UI state only)
@@ -252,6 +255,16 @@ const handleHexChange = () => {
   }
 };
 
+// Immediate visual feedback while dragging - no API call
+const handleRgbInput = (channel, newValue) => {
+  const newRgb = { ...rgb.value, [channel]: parseInt(newValue) };
+  rgb.value = newRgb;
+  const hex = rgbToHex(newRgb.r, newRgb.g, newRgb.b);
+  hexInput.value = hex;
+  // Update UI immediately, but don't emit to parent or call API
+};
+
+// Called when user stops dragging - emit to parent and fetch color name
 const handleRgbChange = (channel, newValue) => {
   const newRgb = { ...rgb.value, [channel]: parseInt(newValue) };
   rgb.value = newRgb;
