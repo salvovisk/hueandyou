@@ -220,7 +220,7 @@ const fetchColorName = (hex) => {
     const name = await getColorName(hex);
     colorName.value = name;
     colorNameTimeout = null;
-  }, 500); // Wait 500ms after user stops moving slider
+  }, 1200); // Wait 1.2s after user stops moving slider
 };
 
 // Watch for external prop changes (sync UI state only)
