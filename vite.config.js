@@ -7,6 +7,7 @@ export default defineConfig({
 
   // Performance optimizations
   server: {
+    port: 5175,
     hmr: {
       overlay: true,
     },
