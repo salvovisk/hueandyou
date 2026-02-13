@@ -44,8 +44,6 @@ const props = defineProps({
   }
 });
 
-const _emit = defineEmits(['save-palette', 'export-palette']);
-
 const harmonies = ref({});
 const loading = ref(true);
 

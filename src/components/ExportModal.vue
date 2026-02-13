@@ -3,13 +3,17 @@
     v-if="palette"
     :class="['export-modal-overlay', className]"
     @click="handleClose"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="export-modal-title"
   >
     <div class="export-modal" @click.stop>
       <!-- Header -->
       <div class="export-modal-header">
-        <h2>Export Palette</h2>
-        <button @click="handleClose" class="close-button" aria-label="Close">
-          ✕
+        <h2 id="export-modal-title">Export Palette</h2>
+        <button @click="handleClose" class="close-button" aria-label="Close export modal">
+          <span aria-hidden="true">✕</span>
+          <span class="sr-only">Close</span>
         </button>
       </div>
 
@@ -64,6 +68,9 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+import { useClipboard } from '../composables/useClipboard';
+
+const { copied, copy } = useClipboard({ showToast: false });
 
 const props = defineProps({
   palette: {
@@ -80,10 +87,7 @@ const props = defineProps({
   }
 });
 
-const emit = defineEmits(['close']);
-
 const exportFormat = ref('css');
-const copied = ref(false);
 
 const generateExportContent = () => {
   if (!props.palette) return '';
@@ -124,15 +128,7 @@ const exportContent = computed(() => generateExportContent());
 
 const handleCopy = async () => {
   const content = generateExportContent();
-  try {
-    await navigator.clipboard.writeText(content);
-    copied.value = true;
-    setTimeout(() => {
-      copied.value = false;
-    }, 2000);
-  } catch (err) {
-    console.error('Failed to copy:', err);
-  }
+  await copy(content);
 };
 
 const handleDownload = () => {

@@ -16,11 +16,16 @@
         class="color-swatch"
         :style="{ backgroundColor: color }"
         @click="handleCopyColor(color)"
+        @keypress.enter="handleCopyColor(color)"
+        @keypress.space.prevent="handleCopyColor(color)"
         :title="`Click to copy ${color}`"
+        :aria-label="`Copy color ${color} to clipboard`"
+        role="button"
+        tabindex="0"
       >
         <div class="color-info">
           <span class="color-hex">{{ color }}</span>
-          <span v-if="copied === color" class="copied-indicator">Copied!</span>
+          <span v-if="copied === color" class="copied-indicator" role="status" aria-live="polite">Copied!</span>
         </div>
       </div>
     </div>
@@ -59,6 +64,11 @@
 
 <script setup>
 import { ref } from 'vue';
+import { useClipboard } from '../composables/useClipboard';
+import { useToast } from '../composables/useToast';
+
+const { copy } = useClipboard();
+const toast = useToast();
 
 const props = defineProps({
   palette: {
@@ -91,19 +101,18 @@ const props = defineProps({
   }
 });
 
-const _emit = defineEmits(['save', 'delete', 'export']);
-
-const copied = ref(null);
+const currentColor = ref(null);
 
 const handleCopyColor = async (color) => {
-  try {
-    await navigator.clipboard.writeText(color);
-    copied.value = color;
+  const success = await copy(color, {
+    successMessage: `Copied ${color} to clipboard`
+  });
+
+  if (success) {
+    currentColor.value = color;
     setTimeout(() => {
-      copied.value = null;
+      currentColor.value = null;
     }, 2000);
-  } catch (err) {
-    console.error('Failed to copy color:', err);
   }
 };
 
@@ -114,8 +123,14 @@ const handleSave = () => {
 };
 
 const handleDelete = () => {
-  if (props.onDelete && confirm('Are you sure you want to delete this palette?')) {
-    props.onDelete(props.palette.id);
+  if (props.onDelete) {
+    toast.confirm({
+      message: 'Are you sure you want to delete this palette?',
+      onConfirm: () => {
+        props.onDelete(props.palette.id);
+        toast.success('Palette deleted');
+      }
+    });
   }
 };
 

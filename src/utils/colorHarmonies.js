@@ -5,47 +5,15 @@
  */
 
 import { hexToHsl, hslToHex } from './colorConversion';
+import { HARMONY_TYPES } from './harmonyConstants';
+import { LRUCache } from './lruCache';
 
-// In-memory cache for color schemes
-const schemeCache = new Map();
-
-// localStorage cache key
-const CACHE_KEY = 'hue-and-you-color-schemes';
+// LRU cache for color schemes (max 100 entries)
+const schemeCache = new LRUCache('hue-and-you-color-schemes', 100);
 
 // API configuration
 const API_TIMEOUT = 5000; // 5 seconds
 const MAX_RETRIES = 2;
-
-// Load cache from localStorage
-const loadCacheFromStorage = () => {
-  try {
-    const stored = localStorage.getItem(CACHE_KEY);
-    if (stored) {
-      const parsed = JSON.parse(stored);
-      Object.entries(parsed).forEach(([key, scheme]) => {
-        schemeCache.set(key, scheme);
-      });
-    }
-  } catch (err) {
-    console.warn('Failed to load scheme cache:', err);
-  }
-};
-
-// Save cache to localStorage
-const saveCacheToStorage = () => {
-  try {
-    const cacheObject = {};
-    schemeCache.forEach((scheme, key) => {
-      cacheObject[key] = scheme;
-    });
-    localStorage.setItem(CACHE_KEY, JSON.stringify(cacheObject));
-  } catch (err) {
-    console.warn('Failed to save scheme cache:', err);
-  }
-};
-
-// Initialize cache
-loadCacheFromStorage();
 
 /**
  * Normalize hex color (remove #, convert to lowercase)
@@ -174,9 +142,8 @@ const fetchColorScheme = async (hex, mode, count = 5) => {
       const data = await response.json();
       const colors = data.colors.map(c => c.hex.value);
 
-      // Cache the result
+      // Cache the result (LRU cache auto-persists)
       schemeCache.set(cacheKey, colors);
-      saveCacheToStorage();
 
       return {
         colors,
@@ -281,33 +248,27 @@ export async function getAllHarmonies(baseColor) {
 
   return {
     complementary: {
-      name: 'Complementary',
-      description: 'Colors opposite on the color wheel',
+      ...HARMONY_TYPES.complementary,
       colors: complementaryColors
     },
     analogous: {
-      name: 'Analogous',
-      description: 'Colors adjacent on the color wheel',
+      ...HARMONY_TYPES.analogous,
       colors: analogousColors
     },
     triadic: {
-      name: 'Triadic',
-      description: 'Three colors evenly spaced',
+      ...HARMONY_TYPES.triadic,
       colors: triadicColors
     },
     tetradic: {
-      name: 'Tetradic',
-      description: 'Four colors evenly spaced',
+      ...HARMONY_TYPES.tetradic,
       colors: tetradicColors
     },
     splitComplementary: {
-      name: 'Split-Complementary',
-      description: 'Base color plus neighbors of its complement',
+      ...HARMONY_TYPES.splitComplementary,
       colors: splitComplementaryColors
     },
     monochromatic: {
-      name: 'Monochromatic',
-      description: 'Variations of the same hue',
+      ...HARMONY_TYPES.monochromatic,
       colors: monochromaticColors
     }
   };
@@ -347,27 +308,8 @@ export function getAllHarmoniesSync(baseColor) {
     const cacheKey = `${normalized}-${modeStr}-${count}`;
     const colors = schemeCache.get(cacheKey);
 
-    const descriptions = {
-      complementary: 'Colors opposite on the color wheel',
-      analogous: 'Colors adjacent on the color wheel',
-      triadic: 'Three colors evenly spaced',
-      tetradic: 'Four colors evenly spaced',
-      splitComplementary: 'Base color plus neighbors of its complement',
-      monochromatic: 'Variations of the same hue'
-    };
-
-    const names = {
-      complementary: 'Complementary',
-      analogous: 'Analogous',
-      triadic: 'Triadic',
-      tetradic: 'Tetradic',
-      splitComplementary: 'Split-Complementary',
-      monochromatic: 'Monochromatic'
-    };
-
     result[harmonyType] = {
-      name: names[harmonyType],
-      description: descriptions[harmonyType],
+      ...HARMONY_TYPES[harmonyType],
       colors: colors
     };
   });
@@ -388,9 +330,4 @@ export async function preloadHarmonies(baseColor) {
  */
 export function clearHarmonyCache() {
   schemeCache.clear();
-  try {
-    localStorage.removeItem(CACHE_KEY);
-  } catch (err) {
-    console.warn('Failed to clear harmony cache:', err);
-  }
 }

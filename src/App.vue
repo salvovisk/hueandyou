@@ -57,6 +57,9 @@
       :on-close="() => exportPalette = null"
       class="vp-export-modal"
     />
+
+    <!-- Toast Notifications -->
+    <ToastContainer />
   </div>
 </template>
 
@@ -66,15 +69,18 @@ import ColorPicker from './components/ColorPicker.vue';
 import ColorHarmonyGenerator from './components/ColorHarmonyGenerator.vue';
 import SavedPalettes from './components/SavedPalettes.vue';
 import ExportModal from './components/ExportModal.vue';
+import ToastContainer from './components/ToastContainer.vue';
 import { savePalette } from './utils/localStorage';
+import { useToast } from './composables/useToast';
 
 const baseColor = ref('#FF6B6B');
 const showSaved = ref(false);
 const exportPalette = ref(null);
+const toast = useToast();
 
 const handleSavePalette = (palette) => {
   savePalette(palette);
-  alert(`✨ Palette "${palette.name}" saved!`);
+  toast.success(`Palette "${palette.name}" saved!`);
 };
 
 const handleExportPalette = (palette) => {

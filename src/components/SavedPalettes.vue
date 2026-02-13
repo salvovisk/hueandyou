@@ -89,8 +89,6 @@ defineProps({
   }
 });
 
-const _emit = defineEmits(['export-palette']);
-
 const palettes = ref([]);
 const searchTerm = ref('');
 const editingId = ref(null);

@@ -1,42 +1,10 @@
 // Color naming utility using The Color API
 // https://www.thecolorapi.com/
 
-// In-memory cache to avoid repeated API calls
-const colorNameCache = new Map();
+import { LRUCache } from './lruCache';
 
-// localStorage cache key
-const CACHE_KEY = 'hue-and-you-color-names';
-
-// Load cache from localStorage on init
-const loadCacheFromStorage = () => {
-  try {
-    const stored = localStorage.getItem(CACHE_KEY);
-    if (stored) {
-      const parsed = JSON.parse(stored);
-      Object.entries(parsed).forEach(([hex, name]) => {
-        colorNameCache.set(hex.toLowerCase(), name);
-      });
-    }
-  } catch (err) {
-    console.warn('Failed to load color name cache:', err);
-  }
-};
-
-// Save cache to localStorage
-const saveCacheToStorage = () => {
-  try {
-    const cacheObject = {};
-    colorNameCache.forEach((name, hex) => {
-      cacheObject[hex] = name;
-    });
-    localStorage.setItem(CACHE_KEY, JSON.stringify(cacheObject));
-  } catch (err) {
-    console.warn('Failed to save color name cache:', err);
-  }
-};
-
-// Initialize cache
-loadCacheFromStorage();
+// LRU cache for color names (max 200 entries)
+const colorNameCache = new LRUCache('hue-and-you-color-names', 200);
 
 /**
  * Normalize hex color (remove #, convert to lowercase)
@@ -71,9 +39,8 @@ export const getColorName = async (hex) => {
     const data = await response.json();
     const colorName = data.name?.value || 'Unknown';
 
-    // Cache the result
+    // Cache the result (LRU cache auto-persists)
     colorNameCache.set(normalized, colorName);
-    saveCacheToStorage();
 
     return colorName;
   } catch (err) {
@@ -132,9 +99,4 @@ export const preloadCommonColors = async () => {
  */
 export const clearColorNameCache = () => {
   colorNameCache.clear();
-  try {
-    localStorage.removeItem(CACHE_KEY);
-  } catch (err) {
-    console.warn('Failed to clear cache from localStorage:', err);
-  }
 };
