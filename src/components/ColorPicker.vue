@@ -167,7 +167,7 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted } from 'vue';
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import { hexToRgb, rgbToHex, isValidHex, normalizeHex, randomHexColor } from '../utils/colorConversion';
 import { getColorName, getColorNameSync, preloadCommonColors } from '../utils/colorNaming';
 
@@ -198,17 +198,29 @@ const colorInputRef = ref(null);
 const hexInput = ref(props.modelValue);
 const rgb = ref(hexToRgb(props.modelValue));
 const colorName = ref(null);
+let colorNameTimeout = null;
 
-// Fetch color name
-const fetchColorName = async (hex) => {
+// Debounced color name fetching - waits 500ms after last change
+const fetchColorName = (hex) => {
+  // Clear any pending timeout
+  if (colorNameTimeout) {
+    clearTimeout(colorNameTimeout);
+  }
+
+  // Check cache immediately (synchronous, fast)
   const cachedName = getColorNameSync(hex);
   if (cachedName) {
     colorName.value = cachedName;
     return;
   }
+
+  // For uncached colors, debounce the API call
   colorName.value = null;
-  const name = await getColorName(hex);
-  colorName.value = name;
+  colorNameTimeout = setTimeout(async () => {
+    const name = await getColorName(hex);
+    colorName.value = name;
+    colorNameTimeout = null;
+  }, 500); // Wait 500ms after user stops moving slider
 };
 
 // Watch for changes
@@ -218,9 +230,16 @@ watch(() => props.modelValue, (newValue) => {
   fetchColorName(newValue);
 });
 
-onMounted(async () => {
+onMounted(() => {
   preloadCommonColors();
-  await fetchColorName(props.modelValue);
+  fetchColorName(props.modelValue);
+});
+
+// Cleanup timeout on unmount
+onBeforeUnmount(() => {
+  if (colorNameTimeout) {
+    clearTimeout(colorNameTimeout);
+  }
 });
 
 const handleHexChange = () => {
