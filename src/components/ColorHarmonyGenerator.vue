@@ -6,6 +6,13 @@
       <p>Generating professional color harmonies...</p>
     </div>
 
+    <!-- Error State -->
+    <div v-else-if="error" class="harmony-error">
+      <div class="error-icon">⚠️</div>
+      <p class="error-message">{{ error }}</p>
+      <p class="error-hint">The harmonies below are generated using a fallback algorithm.</p>
+    </div>
+
     <!-- Harmony Grid -->
     <div v-else class="harmony-grid">
       <PaletteCard
@@ -21,7 +28,7 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted } from 'vue';
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import { getAllHarmonies, getAllHarmoniesSync, preloadHarmonies } from '../utils/colorHarmonies';
 import PaletteCard from './PaletteCard.vue';
 
@@ -46,28 +53,56 @@ const props = defineProps({
 
 const harmonies = ref({});
 const loading = ref(true);
+const error = ref(null);
+let fetchTimeout = null;
 
-// Fetch harmonies for a color
+// Fetch harmonies for a color with debouncing
 const fetchHarmonies = async (color) => {
-  // Try to get from cache first (synchronous)
+  // Clear any pending fetch
+  if (fetchTimeout) {
+    clearTimeout(fetchTimeout);
+  }
+
+  // Try to get from cache first (synchronous, immediate)
   const cached = getAllHarmoniesSync(color);
   if (cached) {
     harmonies.value = cached;
     loading.value = false;
+    error.value = null;
     return;
   }
 
-  // Fetch from API (asynchronous)
+  // Show loading state immediately for uncached colors
   loading.value = true;
-  const result = await getAllHarmonies(color);
-  harmonies.value = result;
-  loading.value = false;
+  error.value = null;
+
+  // Debounce API call by 800ms
+  fetchTimeout = setTimeout(async () => {
+    try {
+      const result = await getAllHarmonies(color);
+      harmonies.value = result;
+      error.value = null;
+    } catch (err) {
+      console.error('Failed to fetch harmonies:', err);
+      error.value = 'Failed to generate color harmonies. Using fallback.';
+    } finally {
+      loading.value = false;
+      fetchTimeout = null;
+    }
+  }, 800);
 };
 
 // Watch for color changes
 watch(() => props.baseColor, (newColor) => {
   fetchHarmonies(newColor);
 }, { immediate: true });
+
+// Cleanup on unmount
+onBeforeUnmount(() => {
+  if (fetchTimeout) {
+    clearTimeout(fetchTimeout);
+  }
+});
 
 // Preload common colors on mount
 onMounted(() => {

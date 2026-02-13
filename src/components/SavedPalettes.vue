@@ -76,6 +76,7 @@
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue';
 import { getSavedPalettes, deletePalette, updatePalette } from '../utils/localStorage';
+import { useToast } from '../composables/useToast';
 import PaletteCard from './PaletteCard.vue';
 
 defineProps({
@@ -94,15 +95,28 @@ const searchTerm = ref('');
 const editingId = ref(null);
 const editName = ref('');
 const editInputRef = ref(null);
+const toast = useToast();
 
 const loadPalettes = () => {
-  const saved = getSavedPalettes();
-  palettes.value = saved;
+  try {
+    const saved = getSavedPalettes();
+    palettes.value = saved;
+  } catch (err) {
+    console.error('Failed to load palettes:', err);
+    toast.error('Failed to load saved palettes');
+    palettes.value = [];
+  }
 };
 
 const handleDelete = (id) => {
-  deletePalette(id);
-  loadPalettes();
+  try {
+    deletePalette(id);
+    loadPalettes();
+    toast.success('Palette deleted');
+  } catch (err) {
+    console.error('Failed to delete palette:', err);
+    toast.error('Failed to delete palette');
+  }
 };
 
 const handleStartEdit = async (palette) => {
@@ -121,10 +135,16 @@ const handleStartEdit = async (palette) => {
 
 const handleSaveEdit = () => {
   if (editingId.value && editName.value.trim()) {
-    updatePalette(editingId.value, { name: editName.value.trim() });
-    loadPalettes();
-    editingId.value = null;
-    editName.value = '';
+    try {
+      updatePalette(editingId.value, { name: editName.value.trim() });
+      loadPalettes();
+      editingId.value = null;
+      editName.value = '';
+      toast.success('Palette name updated');
+    } catch (err) {
+      console.error('Failed to update palette:', err);
+      toast.error('Failed to update palette name');
+    }
   }
 };
 

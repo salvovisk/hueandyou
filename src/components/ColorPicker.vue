@@ -8,22 +8,7 @@
           class="color-swatch-main"
           :style="{ backgroundColor: modelValue }"
         >
-          <!-- Animated geometric decorations -->
-          <div class="deco-circle"></div>
-          <div class="deco-triangle"></div>
-          <div class="deco-square"></div>
-
-          <!-- Squiggle pattern -->
-          <svg class="squiggle-pattern" viewBox="0 0 200 100">
-            <path d="M0,50 Q25,20 50,50 T100,50 T150,50 T200,50"
-                  stroke="rgba(0,0,0,0.1)"
-                  fill="none"
-                  stroke-width="3"/>
-          </svg>
         </div>
-
-        <!-- Corner accent -->
-        <div class="corner-accent"></div>
       </div>
 
       <!-- Color info overlay -->
@@ -312,85 +297,16 @@ const emitChange = (color) => {
   transition: all 0.3s ease;
 }
 
-/* Decorative geometric shapes */
-.deco-circle {
-  position: absolute;
-  width: 80px;
-  height: 80px;
-  background: rgba(0, 0, 0, 0.1);
-  border-radius: 50%;
-  top: -20px;
-  right: 60px;
-  animation: float-deco 4s ease-in-out infinite;
-}
-
-.deco-triangle {
-  position: absolute;
-  width: 0;
-  height: 0;
-  border-left: 40px solid transparent;
-  border-right: 40px solid transparent;
-  border-bottom: 70px solid rgba(0, 0, 0, 0.1);
-  bottom: -20px;
-  left: 40px;
-  animation: rotate-deco 6s linear infinite;
-}
-
-.deco-square {
-  position: absolute;
-  width: 60px;
-  height: 60px;
-  background: rgba(0, 0, 0, 0.1);
-  transform: rotate(45deg);
-  bottom: 40px;
-  right: -20px;
-  animation: pulse-deco 3s ease-in-out infinite;
-}
-
-@keyframes float-deco {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-15px) rotate(15deg); }
-}
-
-@keyframes rotate-deco {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes pulse-deco {
-  0%, 100% { transform: rotate(45deg) scale(1); }
-  50% { transform: rotate(45deg) scale(1.15); }
-}
-
-.squiggle-pattern {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  top: 0;
-  left: 0;
-  opacity: 0.3;
-}
-
-.corner-accent {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  width: 60px;
-  height: 60px;
-  background: var(--memphis-yellow);
-  border: 4px solid var(--memphis-black);
-  transform: rotate(45deg);
-}
-
 .color-info-badge {
   position: absolute;
   bottom: 16px;
   left: 16px;
-  background: var(--memphis-white);
-  border: 4px solid var(--memphis-black);
-  box-shadow: 4px 4px 0 var(--memphis-black);
+  background: #FFFFFF !important;
+  border: 4px solid #000000;
+  box-shadow: 4px 4px 0 #000000;
   padding: 12px 16px;
   min-width: 200px;
+  z-index: 10;
 }
 
 .color-name {
@@ -399,7 +315,7 @@ const emitChange = (color) => {
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin-bottom: 8px;
-  color: var(--memphis-black);
+  color: #000000;
 }
 
 .loading-dots span {
@@ -423,8 +339,9 @@ const emitChange = (color) => {
   font-family: 'Courier New', monospace;
   font-size: 20px;
   font-weight: 900;
-  color: var(--memphis-black);
+  color: #FFFFFF;
   letter-spacing: 1px;
+  text-shadow: 2px 2px 0 #000000;
 }
 
 /* ===== SECTION TITLES ===== */

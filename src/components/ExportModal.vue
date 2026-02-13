@@ -69,8 +69,10 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { useClipboard } from '../composables/useClipboard';
+import { useToast } from '../composables/useToast';
 
 const { copied, copy } = useClipboard({ showToast: false });
+const toast = useToast();
 
 const props = defineProps({
   palette: {
@@ -127,30 +129,44 @@ const generateExportContent = () => {
 const exportContent = computed(() => generateExportContent());
 
 const handleCopy = async () => {
-  const content = generateExportContent();
-  await copy(content);
+  try {
+    const content = exportContent.value; // Use cached computed value
+    const success = await copy(content);
+    if (success) {
+      toast.success('Copied to clipboard!');
+    }
+  } catch (err) {
+    console.error('Failed to copy to clipboard:', err);
+    toast.error('Failed to copy to clipboard');
+  }
 };
 
 const handleDownload = () => {
-  const content = generateExportContent();
-  const extensions = {
-    css: 'css',
-    scss: 'scss',
-    json: 'json',
-    hex: 'txt',
-    array: 'js',
-    tailwind: 'json'
-  };
+  try {
+    const content = exportContent.value; // Use cached computed value
+    const extensions = {
+      css: 'css',
+      scss: 'scss',
+      json: 'json',
+      hex: 'txt',
+      array: 'js',
+      tailwind: 'json'
+    };
 
-  const blob = new Blob([content], { type: 'text/plain' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${props.palette.name.replace(/\s+/g, '-').toLowerCase()}.${extensions[exportFormat.value]}`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${props.palette.name.replace(/\s+/g, '-').toLowerCase()}.${extensions[exportFormat.value]}`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast.success('File downloaded!');
+  } catch (err) {
+    console.error('Failed to download file:', err);
+    toast.error('Failed to download file');
+  }
 };
 
 const handleClose = () => {
