@@ -223,11 +223,12 @@ const fetchColorName = (hex) => {
   }, 500); // Wait 500ms after user stops moving slider
 };
 
-// Watch for changes
+// Watch for external prop changes (sync UI state only)
 watch(() => props.modelValue, (newValue) => {
   hexInput.value = newValue;
   rgb.value = hexToRgb(newValue);
-  fetchColorName(newValue);
+  // Don't fetch color name here - it's already fetched in emitChange
+  // This prevents duplicate API calls
 });
 
 onMounted(() => {
